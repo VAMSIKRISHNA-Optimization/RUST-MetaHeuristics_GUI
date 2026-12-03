@@ -4,6 +4,10 @@ use core::panic;
 // Standard CEC C FFI signature
 use std::os::raw::c_int;
 
+// Mutex is used to ensure thread safety when calling the CEC2019 functions from multiple threads
+use std::sync::Mutex;
+static CEC19_FFI_LOCK: Mutex<()> = Mutex::new(());
+
 #[link(name = "cec19", kind = "static")]
 unsafe extern "C" 
 {
@@ -104,17 +108,17 @@ impl Problem for Cec2019
         assert_eq!(solution.len(), self.dim, "Input vector dimension mismatch!");
 
         let mut fitness: f64 = 0.0;
+        let _guard = CEC19_FFI_LOCK.lock().expect("CEC19 FFI mutex poisoned");
 
-        // SAFE FFI Bridge to C library
         unsafe 
         {
             cec19_test_func
             (
                 solution.as_ptr(),
                 &mut fitness as *mut f64,
-                self.dim as i32,
-                1, // Single solution evaluation
-                self.func_num as i32,
+                self.dim as c_int,
+                1,
+                self.func_num as c_int,
             );
         }
 
@@ -127,12 +131,21 @@ impl Problem for Cec2019
         assert_eq!(self.dimensions(), self.dim, "Dimension mismatch in batch evaluation!");
         assert_eq!(fitnesses.len(), num_samples, "Fitness score array size mismatch!");
 
+        let pop_slice = population
+            .as_slice()
+            .expect("Population Array2 must be contiguous in standard (row-major) layout");
+        let fit_slice = fitnesses
+            .as_slice_mut()
+            .expect("Fitness Array1 must be contiguous in memory");
+
+        let _guard = CEC19_FFI_LOCK.lock().expect("CEC19 FFI mutex poisoned");
+
         unsafe 
         {
             cec19_test_func
             (
-                population.as_ptr(),
-                fitnesses.as_mut_ptr(),
+                pop_slice.as_ptr(),
+                fit_slice.as_mut_ptr(),
                 self.dimensions() as i32,
                 num_samples as i32, // Entire population evaluated in C++
                 self.func_num as i32,

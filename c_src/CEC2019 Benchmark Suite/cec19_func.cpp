@@ -41,8 +41,8 @@ void sr_func (double *, double *, int, double*, double*, double, int, int); /* s
 void asyfunc (double *, double *x, int, double);
 void oszfunc (double *, double *, int);
 
-void cec19_test_func(double *, double *,int,int,int);
-
+// void cec19_test_func(double *, double *,int,int,int);
+extern "C" void cec19_test_func(double *, double *,int,int,int);
 
 // void mexFunction (int nlhs, mxArray * plhs[], int nrhs, const mxArray * prhs[]) 
 // {
@@ -74,7 +74,8 @@ void cec19_test_func(double *, double *,int,int,int);
 // }
 
 
-void cec19_test_func(double *x, double *f, int nx, int mx,int func_num)
+// void cec19_test_func(double *x, double *f, int nx, int mx,int func_num)
+extern "C" void cec19_test_func(double *x, double *f, int nx, int mx,int func_num)
 {
 	int cf_num=10,i,j;
 	if (ini_flag==1)
@@ -89,11 +90,16 @@ void cec19_test_func(double *x, double *f, int nx, int mx,int func_num)
 	{
 		FILE *fpt;
 		char FileName[256];
-		free(M);
-		free(OShift);
-		free(y);
-		free(z);
-		free(x_bound);
+		// free(M);
+		// free(OShift);
+		// free(y);
+		// free(z);
+		// free(x_bound);
+		free(M);       M = NULL;
+		free(OShift);  OShift = NULL;
+		free(y);       y = NULL;
+		free(z);       z = NULL;
+		free(x_bound); x_bound = NULL;
 		y=(double *)malloc(sizeof(double)  *  nx);
 		z=(double *)malloc(sizeof(double)  *  nx);
 		x_bound=(double *)malloc(sizeof(double)  *  nx);
@@ -106,45 +112,93 @@ void cec19_test_func(double *x, double *f, int nx, int mx,int func_num)
 		}
 		
 
-		/* Load Matrix M*/
+		// /* Load Matrix M*/
+		// if (func_num > 3)
+		// {
+		// sprintf(FileName, "input_data/M_%d_D%d.txt", func_num,nx);
+		// fpt = fopen(FileName,"r");
+		// if (fpt==NULL)
+		// {
+		//     printf("\n Error: Cannot open input file for reading \n");
+		// }
+		// M=(double*)malloc(nx*nx*sizeof(double));
+		// if (M==NULL)
+		// 	printf("\nError: there is insufficient memory available!\n");
+		// for (i=0; i<nx*nx; i++)
+		// {
+		// 	fscanf(fpt,"%lf",&M[i]);
+		// }
+		
+		// fclose(fpt);
+		// }
+		
+		// /* Load shift_data */
+		// if (func_num > 3)
+		// {
+		// sprintf(FileName, "input_data/shift_data_%d.txt", func_num);
+		// fpt = fopen(FileName,"r");
+		// if (fpt==NULL)
+		// {
+		// 	printf("\n Error: Cannot open input file for reading \n");
+		// }
+
+		// OShift=(double *)malloc(nx*sizeof(double));
+		// if (OShift==NULL)
+		// 	printf("\nError: there is insufficient memory available!\n");
+		// for(i=0;i<nx;i++)
+		// {
+		// 	fscanf(fpt,"%lf",&OShift[i]);
+		// }
+		
+		// fclose(fpt);
+		// }
+
+		/* Load Matrix M */
 		if (func_num > 3)
 		{
-		sprintf(FileName, "input_data/M_%d_D%d.txt", func_num,nx);
-		fpt = fopen(FileName,"r");
-		if (fpt==NULL)
-		{
-		    printf("\n Error: Cannot open input file for reading \n");
-		}
-		M=(double*)malloc(nx*nx*sizeof(double));
-		if (M==NULL)
-			printf("\nError: there is insufficient memory available!\n");
-		for (i=0; i<nx*nx; i++)
-		{
-			fscanf(fpt,"%lf",&M[i]);
-		}
-		
-		fclose(fpt);
+			sprintf(FileName, "c_src/CEC2019 Benchmark Suite/input_data/M_%d_D%d.txt", func_num, nx);
+			fpt = fopen(FileName, "r");
+			if (fpt == NULL)
+			{
+				printf("\n Error: Cannot open input file %s for reading \n", FileName);
+				return;
+			}
+			M = (double*)malloc(nx * nx * sizeof(double));
+			if (M == NULL)
+			{
+				printf("\nError: there is insufficient memory available!\n");
+				fclose(fpt);
+				return;
+			}
+			for (i = 0; i < nx * nx; i++)
+			{
+				fscanf(fpt, "%lf", &M[i]);
+			}
+			fclose(fpt);
 		}
 		
 		/* Load shift_data */
 		if (func_num > 3)
 		{
-		sprintf(FileName, "input_data/shift_data_%d.txt", func_num);
-		fpt = fopen(FileName,"r");
-		if (fpt==NULL)
-		{
-			printf("\n Error: Cannot open input file for reading \n");
-		}
-
-		OShift=(double *)malloc(nx*sizeof(double));
-		if (OShift==NULL)
-			printf("\nError: there is insufficient memory available!\n");
-		for(i=0;i<nx;i++)
-		{
-			fscanf(fpt,"%lf",&OShift[i]);
-		}
-		
-		fclose(fpt);
+			sprintf(FileName, "c_src/CEC2019 Benchmark Suite/input_data/shift_data_%d.txt", func_num);
+			fpt = fopen(FileName, "r");
+			if (fpt == NULL)
+			{
+				printf("\n Error: Cannot open input file %s for reading \n", FileName);
+				return;
+			}
+			OShift = (double *)malloc(nx * sizeof(double));
+			if (OShift == NULL)
+			{
+				printf("\nError: there is insufficient memory available!\n");
+				fclose(fpt);
+				return;
+			}
+			for (i = 0; i < nx; i++)
+			{
+				fscanf(fpt, "%lf", &OShift[i]);
+			}
+			fclose(fpt);
 		}
 		
 		n_flag=nx;
