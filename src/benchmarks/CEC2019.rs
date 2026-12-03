@@ -89,7 +89,7 @@ impl Problem for Cec2019
             8 => "F8: Shifted Rotated Expanded Schaffer's F6 Function",
             9 => "F9: Shifted Rotated HappyCat Function",
             10 => "F10: Shifted Rotated Ackley Function",
-            _   =>  panic!("Invalid function number for CEC2019: {}", self.func_num),
+            _  =>  panic!("Invalid function number for CEC2019: {}", self.func_num),
         }
     }
 
@@ -134,6 +134,7 @@ impl Problem for Cec2019
         let pop_slice = population
             .as_slice()
             .expect("Population Array2 must be contiguous in standard (row-major) layout");
+        
         let fit_slice = fitnesses
             .as_slice_mut()
             .expect("Fitness Array1 must be contiguous in memory");
