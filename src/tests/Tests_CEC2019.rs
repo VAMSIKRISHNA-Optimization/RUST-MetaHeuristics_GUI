@@ -96,6 +96,39 @@ mod tests
     }
 
     #[test]
+    fn testing_SGO_on_all_CEC2019_functions() 
+    {
+        for func_num in 1..=10 
+        {
+            let problem = Cec2019::new(func_num);
+            let custom_name = format!("SGO_CEC19_{}", func_num); // Store the String first
+
+            let Np = 100; // Number of particles
+            let max_iter = 1000; // Maximum number of iterations
+            let max_evals = max_iter * Np; // Maximum number of fitness evaluations
+
+
+            let mut sgo = SGO::new
+            (
+                Np,
+                max_iter,
+                max_evals,
+                custom_name,
+                0.2,
+                BoundingStrategy::Clamping,
+                &problem,
+            );
+
+            sgo.optimize(&problem);
+            let best = sgo.get_best_score();
+            println!("SGO best score on F{}: {}", func_num, best);
+
+            assert!(best.is_finite());
+            assert!(best >= problem.optimal_value() - 1e-9);
+        }
+    }
+
+    #[test]
     fn test_pso_on_cec2019_f4() 
     {
         let problem = Cec2019::new(4);
@@ -120,5 +153,40 @@ mod tests
 
         assert!(best.is_finite());
         assert!(best >= problem.optimal_value() - 1e-9);
+    }
+
+    #[test]
+    fn testing_PSO_on_all_CEC2019_functions() 
+    {
+        for func_num in 1..=10 
+        {
+            let problem = Cec2019::new(func_num);
+            let custom_name = format!("PSO_CEC19_{}", func_num); // Store the String first
+
+            let Np = 100; // Number of particles
+            let max_iter = 2000; // Maximum number of iterations
+            let max_evals = max_iter * Np; // Maximum number of fitness evaluations
+
+            let mut pso = PSO::new
+            (
+                Np,
+                max_iter,
+                max_evals,
+                custom_name,
+                0.7298,
+                1.49618,
+                1.49618,
+                0.2,
+                BoundingStrategy::Clamping,
+                &problem,
+            );
+
+            pso.optimize(&problem);
+            let best = pso.get_best_score();
+            println!("PSO best score on F{}: {}", func_num, best);
+
+            assert!(best.is_finite());
+            assert!(best >= problem.optimal_value() - 1e-9);
+        }
     }
 }
