@@ -75,4 +75,27 @@ fn main()
         .warnings(false)
         .compile("cec14");
     // -------------------------------------------- //
+
+    // CEC 2020 Benchmark Suite
+    let cec20_path = manifest_dir
+        .join("c_src")
+        .join("CEC2020 Benchmark Suite")
+        .join("cec20_test_func.cpp");
+
+    println!("cargo:rerun-if-changed={}", cec20_path.display());
+
+    assert!(
+        cec20_path.exists(),
+        "Could not find CEC2020 C++ benchmark file at: {:?}",
+        cec20_path
+    );
+
+    cc::Build::new()
+        .cpp(true)
+        .define("WINDOWS", None)
+        .file(cec20_path)
+        .warnings(false)
+        .compile("cec20");
+    // -------------------------------------------- //
+
 }
