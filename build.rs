@@ -31,7 +31,7 @@ fn main()
         .compile("cec19");
     // -------------------------------------------- //
 
-     // CEC 2017 Benchmark Suite
+    // CEC 2017 Benchmark Suite
     let cec2017_path = manifest_dir
         .join("c_src")
         .join("CEC2017 Benchmark Suite")
@@ -52,5 +52,27 @@ fn main()
         .warnings(false)
         .compile("cec17");
 
+    // -------------------------------------------- //
+
+    // CEC 2014 Benchmark Suite    
+    let cec14_path = manifest_dir
+        .join("c_src")
+        .join("CEC2014 Benchmark Suite")
+        .join("cec14_test_func.cpp");
+
+    println!("cargo:rerun-if-changed={}", cec14_path.display());
+
+    assert!(
+        cec14_path.exists(),
+        "Could not find CEC2014 C++ benchmark file at: {:?}",
+        cec14_path
+    );
+
+    cc::Build::new()
+        .cpp(true)
+        .define("WINDOWS", None)
+        .file(cec14_path)
+        .warnings(false)
+        .compile("cec14");
     // -------------------------------------------- //
 }
