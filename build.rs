@@ -98,4 +98,26 @@ fn main()
         .compile("cec20");
     // -------------------------------------------- //
 
+    // CEC 2021 Benchmark Suite
+    let cec21_path = manifest_dir
+        .join("c_src")
+        .join("CEC2021 Benchmark Suite")
+        .join("cec21_test_func.cpp");
+
+    println!("cargo:rerun-if-changed={}", cec21_path.display());
+
+    assert!(
+        cec21_path.exists(),
+        "Could not find CEC2021 C++ benchmark file at: {:?}",
+        cec21_path
+    );
+
+    cc::Build::new()
+        .cpp(true)
+        .define("WINDOWS", None)
+        .file(cec21_path)
+        .warnings(false)
+        .compile("cec21");
+    // -------------------------------------------- //
+
 }
