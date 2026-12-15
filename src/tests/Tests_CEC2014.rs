@@ -95,7 +95,7 @@ mod tests
     #[test]
     fn testing_SGO_on_all_CEC2014_functions() 
     {
-        for func_num in (1..=30)
+        for func_num in 1..=30
         {
             let problem     = Cec2014::new(func_num, 10);
             let custom_name  = format!("SGO_CEC14_{}", func_num); // Store the String first
@@ -131,7 +131,7 @@ mod tests
     #[test]
     fn testing_PSO_on_all_CEC2014_functions() 
     {
-        for func_num in (1..=30)
+        for func_num in 1..=30
         {
             let problem     = Cec2014::new(func_num, 10);
             let custom_name  = format!("PSO_CEC14_{}", func_num); // Store the String first
@@ -171,7 +171,7 @@ mod tests
     #[test]
     fn testing_SHADE_on_all_CEC2014_functions()
     {
-        for func_num in (1..=30)
+        for func_num in 1..=30
         {
             let problem    = Cec2014::new(func_num, 10); // Assuming 10 dimensions
             let custom_name = format!("SHADE_CEC14_{}", func_num); // Store the String first
