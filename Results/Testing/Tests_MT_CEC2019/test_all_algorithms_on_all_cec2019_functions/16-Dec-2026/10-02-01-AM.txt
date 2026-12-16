@@ -1,0 +1,95 @@
+
+--- CEC2019 F1: F1: Storn's Chebyshev Polynomial Fitting Problem (Optimum = 1, Wall Time = 10.5017846s) ---
+  PSO    | Best =   518788655.641384 | Time = 10.5012934s
+  PSO_X  | Best =     1043191.047544 | Time = 8.7923484s
+  SGO    | Best =           1.000000 | Time = 10.2547992s
+  DE     | Best =           1.000000 | Time = 8.1719643s
+  SHADE  | Best =           1.000000 | Time = 8.1013876s
+  MPEDE  | Best =           1.000000 | Time = 8.0371492s
+
+--- CEC2019 F2: F2: Inverse Hilbert Matrix Problem (Optimum = 1, Wall Time = 7.106779s) ---
+  PSO    | Best =       18475.188182 | Time = 7.1061199s
+  PSO_X  | Best =        1559.125985 | Time = 6.5969398s
+  SGO    | Best =           4.251861 | Time = 5.3223217s
+  DE     | Best =           4.535633 | Time = 3.0040078s
+  SHADE  | Best =           1.100608 | Time = 4.357071s
+  MPEDE  | Best =           1.011933 | Time = 3.7034068s
+
+--- CEC2019 F3: F3: Lennard-Jones Minimum Energy Cluster Problem (Optimum = 1, Wall Time = 8.4574947s) ---
+  PSO    | Best =          12.412886 | Time = 8.4568828s
+  PSO_X  | Best =           6.064620 | Time = 7.9218744s
+  SGO    | Best =           1.409521 | Time = 6.1002416s
+  DE     | Best =           6.335299 | Time = 3.1928515s
+  SHADE  | Best =           1.797533 | Time = 4.3140565s
+  MPEDE  | Best =           1.454646 | Time = 3.6408988s
+
+--- CEC2019 F4: F4: Shifted Rotated Rastrigin's Function (Optimum = 1, Wall Time = 4.6256461s) ---
+  PSO    | Best =         112.681612 | Time = 4.6251145s
+  PSO_X  | Best =          18.863510 | Time = 4.4334542s
+  SGO    | Best =          33.833553 | Time = 3.5397093s
+  DE     | Best =          24.176724 | Time = 2.0503417s
+  SHADE  | Best =           3.091409 | Time = 2.9997057s
+  MPEDE  | Best =           5.139464 | Time = 2.7906715s
+
+--- CEC2019 F5: F5: Shifted Rotated Griewank's Function (Optimum = 1, Wall Time = 4.9705548s) ---
+  PSO    | Best =         143.658874 | Time = 4.9700513s
+  PSO_X  | Best =           1.501749 | Time = 4.6635276s
+  SGO    | Best =           1.154973 | Time = 3.6201706s
+  DE     | Best =           1.292862 | Time = 2.0658406s
+  SHADE  | Best =           1.000806 | Time = 3.1725911s
+  MPEDE  | Best =           1.010917 | Time = 2.7357514s
+
+--- CEC2019 F6: F6: Shifted Rotated Weierstrass Function (Optimum = 1, Wall Time = 29.2218698s) ---
+  PSO    | Best =          13.641361 | Time = 12.0570254s
+  PSO_X  | Best =           2.503216 | Time = 24.7215227s
+  SGO    | Best =           2.725005 | Time = 29.2213493s
+  DE     | Best =           1.466467 | Time = 26.4593601s
+  SHADE  | Best =           1.000469 | Time = 26.7930781s
+  MPEDE  | Best =           1.000000 | Time = 26.7279563s
+
+--- CEC2019 F7: F7: Shifted Rotated Schwefel's Function (Optimum = 1, Wall Time = 4.4319993s) ---
+  PSO    | Best =        2087.036797 | Time = 4.4315174s
+  PSO_X  | Best =         582.648603 | Time = 4.1784192s
+  SGO    | Best =         831.684881 | Time = 3.3107326s
+  DE     | Best =         489.771807 | Time = 1.9526393s
+  SHADE  | Best =          55.081493 | Time = 2.9485765s
+  MPEDE  | Best =         131.676688 | Time = 2.6747013s
+
+--- CEC2019 F8: F8: Shifted Rotated Expanded Schaffer's F6 Function (Optimum = 1, Wall Time = 4.1298427s) ---
+  PSO    | Best =           5.509900 | Time = 4.1293677s
+  PSO_X  | Best =           3.307461 | Time = 3.8744673s
+  SGO    | Best =           2.271427 | Time = 3.1974925s
+  DE     | Best =           3.877255 | Time = 1.9659808s
+  SHADE  | Best =           2.857964 | Time = 2.7997717s
+  MPEDE  | Best =           2.866771 | Time = 2.5558359s
+
+--- CEC2019 F9: F9: Shifted Rotated HappyCat Function (Optimum = 1, Wall Time = 4.2713186s) ---
+  PSO    | Best =           4.397381 | Time = 4.2708254s
+  PSO_X  | Best =           1.113509 | Time = 3.9410934s
+  SGO    | Best =           1.096537 | Time = 3.1291579s
+  DE     | Best =           1.164600 | Time = 1.8993394s
+  SHADE  | Best =           1.099407 | Time = 2.7780057s
+  MPEDE  | Best =           1.099573 | Time = 2.4961696s
+
+--- CEC2019 F10: F10: Shifted Rotated Ackley Function (Optimum = 1, Wall Time = 4.0606396s) ---
+  PSO    | Best =          22.051602 | Time = 4.0601716s
+  PSO_X  | Best =          21.121842 | Time = 3.8072861s
+  SGO    | Best =          21.344526 | Time = 3.1561546s
+  DE     | Best =          21.283211 | Time = 1.9457941s
+  SHADE  | Best =          21.038805 | Time = 2.7981916s
+  MPEDE  | Best =          21.092564 | Time = 2.50021s
+
+==================== CEC 2019 FULL SUITE SUMMARY ====================
+Func  |            PSO |          PSO_X |            SGO |             DE |          SHADE |          MPEDE
+-------------------------------------------------------------------------------------------------------
+F1    | 518788655.6414 |   1043191.0475 |         1.0000 |         1.0000 |         1.0000 |         1.0000
+F2    |     18475.1882 |      1559.1260 |         4.2519 |         4.5356 |         1.1006 |         1.0119
+F3    |        12.4129 |         6.0646 |         1.4095 |         6.3353 |         1.7975 |         1.4546
+F4    |       112.6816 |        18.8635 |        33.8336 |        24.1767 |         3.0914 |         5.1395
+F5    |       143.6589 |         1.5017 |         1.1550 |         1.2929 |         1.0008 |         1.0109
+F6    |        13.6414 |         2.5032 |         2.7250 |         1.4665 |         1.0005 |         1.0000
+F7    |      2087.0368 |       582.6486 |       831.6849 |       489.7718 |        55.0815 |       131.6767
+F8    |         5.5099 |         3.3075 |         2.2714 |         3.8773 |         2.8580 |         2.8668
+F9    |         4.3974 |         1.1135 |         1.0965 |         1.1646 |         1.0994 |         1.0996
+F10   |        22.0516 |        21.1218 |        21.3445 |        21.2832 |        21.0388 |        21.0926
+Total suite wall time: 81.7890702s
