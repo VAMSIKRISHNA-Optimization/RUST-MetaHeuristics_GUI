@@ -10,32 +10,35 @@ use std::time::Duration;
 
 pub struct FunctionResult
 {
-    pub func_num: usize,
-    pub name: String,
-    pub optimum: f64,
-    pub curves: BTreeMap<AlgorithmKind, Vec<[f64; 2]>>,
-    pub best_scores: BTreeMap<AlgorithmKind, f64>,
-    pub timings: BTreeMap<AlgorithmKind, Duration>,
+    pub func_num    : usize,
+    pub name        : String,
+    pub optimum     : f64,
+    pub dim         : usize,
+    pub curves      : BTreeMap<AlgorithmKind, Vec<[f64; 2]>>,
+    pub best_scores : BTreeMap<AlgorithmKind, f64>,
+    pub timings     : BTreeMap<AlgorithmKind, Duration>,
 }
 
 pub struct MetaHeuristicsApp
 {
-    pub selected_suite: SuiteKind,
-    pub selected_algos: BTreeSet<AlgorithmKind>,
-    pub selected_funcs: BTreeSet<usize>,
-    pub pop_size: usize,
-    pub max_iter: usize,
+    pub selected_suite  : SuiteKind,
+    pub selected_algos  : BTreeSet<AlgorithmKind>,
+    pub selected_funcs  : BTreeSet<usize>,
 
-    pub displayed_func_idx: usize,
-    pub use_log_scale: bool,
-    pub dark_theme: bool,
+    pub selected_dim    : usize,
+    pub pop_size        : usize,
+    pub max_iter        : usize,
+
+    pub displayed_func_idx  : usize,
+    pub use_log_scale       : bool,
+    pub dark_theme          : bool,
     pub reset_zoom_requested: bool,
 
-    pub is_running: bool,
-    pub status_text: String,
-    pub cancel_flag: Option<Arc<AtomicBool>>,
-    pub rx: Option<Receiver<RunMessage>>,
-    pub results: BTreeMap<usize, FunctionResult>,
+    pub is_running  : bool,
+    pub status_text : String,
+    pub cancel_flag : Option<Arc<AtomicBool>>,
+    pub rx          : Option<Receiver<RunMessage>>,
+    pub results     : BTreeMap<usize, FunctionResult>,
 }
 
 impl MetaHeuristicsApp
@@ -47,20 +50,21 @@ impl MetaHeuristicsApp
 
         Self
         {
-            selected_suite: SuiteKind::CEC2019,
-            selected_algos,
-            selected_funcs,
-            pop_size: crate::DEFAULT_POPULATION_SIZE,
-            max_iter: crate::DEFAULT_ITERATIONS,
-            displayed_func_idx: 0,
-            use_log_scale: true,
-            dark_theme: true,
+            selected_suite  : SuiteKind::CEC2019,
+            selected_algos  ,
+            selected_funcs  ,
+            selected_dim    : crate::DEFAULT_DIMENSIONS,
+            pop_size        : crate::DEFAULT_POPULATION_SIZE,
+            max_iter        : crate::DEFAULT_ITERATIONS,
+            displayed_func_idx  : 0,
+            use_log_scale       : true,
+            dark_theme          : true,
             reset_zoom_requested: false,
-            is_running: false,
-            status_text: "Ready".to_string(),
-            cancel_flag: None,
-            rx: None,
-            results: BTreeMap::new(),
+            is_running  : false,
+            status_text : "Ready".to_string(),
+            cancel_flag : None,
+            rx          : None,
+            results     : BTreeMap::new(),
         }
     }
 
@@ -88,6 +92,7 @@ impl MetaHeuristicsApp
             algorithms: self.selected_algos.iter().copied().collect(),
             pop_size: self.pop_size,
             max_iter: self.max_iter,
+            dim: self.selected_dim,
         };
 
         let cancel = Arc::new(AtomicBool::new(false));
@@ -145,13 +150,14 @@ impl MetaHeuristicsApp
         {
             match msg
             {
-                RunMessage::Started { func_num, func_name, optimum } =>
+                RunMessage::Started { func_num, func_name, optimum, dim } =>
                 {
                     self.results.entry(func_num).or_insert_with(|| FunctionResult
                     {
                         func_num,
                         name: func_name,
                         optimum,
+                        dim,
                         curves: BTreeMap::new(),
                         best_scores: BTreeMap::new(),
                         timings: BTreeMap::new(),
@@ -161,7 +167,7 @@ impl MetaHeuristicsApp
                         self.displayed_func_idx = 0;
                         self.reset_zoom_requested = true;
                     }
-                    self.status_text = format!("Running F{}...", func_num);
+                    self.status_text = format!("Running F{} ({}D)...", func_num, dim);
                 }
                 RunMessage::Progress { func_num, algo, evals, best_score } =>
                 {
@@ -215,14 +221,23 @@ impl eframe::App for MetaHeuristicsApp
             ctx.request_repaint_after(Duration::from_millis(33));
         }
 
-        ctx.set_visuals(if self.dark_theme
+        let mut visuals = if self.dark_theme
         {
             egui::Visuals::dark()
         }
         else
         {
             egui::Visuals::light()
-        });
+        };
+
+        visuals.window_rounding                 = egui::Rounding::ZERO;
+        visuals.menu_rounding                   = egui::Rounding::ZERO;
+        visuals.widgets.noninteractive.rounding = egui::Rounding::ZERO;
+        visuals.widgets.inactive.rounding       = egui::Rounding::ZERO;
+        visuals.widgets.hovered.rounding        = egui::Rounding::ZERO;
+        visuals.widgets.active.rounding         = egui::Rounding::ZERO;
+        visuals.widgets.open.rounding           = egui::Rounding::ZERO;
+        ctx.set_visuals(visuals);
 
         let palette = ThemePalette::from_dark(self.dark_theme);
 

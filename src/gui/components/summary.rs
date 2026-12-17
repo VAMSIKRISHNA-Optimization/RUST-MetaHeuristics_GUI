@@ -7,7 +7,7 @@ pub fn show_top_card(ui: &mut egui::Ui, app: &MetaHeuristicsApp, palette: &Theme
 {
     let frame = egui::Frame::none()
         .fill(palette.contrast_bg)
-        .rounding(Rounding::same(14.0))
+        .rounding(Rounding::ZERO)
         .inner_margin(egui::Margin::same(18.0));
 
     let inner_w = (ui.available_width() - 36.0).max(160.0);
@@ -143,10 +143,33 @@ pub fn show_bottom_row(ui: &mut egui::Ui, app: &MetaHeuristicsApp, palette: &The
                 ui.horizontal(|ui|
                 {
                     ui.label(RichText::new(format!("{:<6}", algo.label())).color(algo_color(algo)));
-                    ui.add(
-                        egui::ProgressBar::new(frac)
-                            .fill(algo_color(algo))
-                            .text(format!("{:.2}s", dur.as_secs_f32())),
+
+                    let bar_h = 18.0;
+                    let bar_w = ui.available_width().max(40.0);
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(bar_w, bar_h), egui::Sense::hover());
+
+                    let track_color = if app.dark_theme
+                    {
+                        egui::Color32::from_rgb(45, 55, 72)
+                    }
+                    else
+                    {
+                        egui::Color32::from_rgb(226, 232, 240)
+                    };
+
+                    ui.painter().rect_filled(rect, Rounding::ZERO, track_color);
+
+                    let fill_rect =
+                        egui::Rect::from_min_size(rect.min, egui::vec2(bar_w * frac, bar_h));
+                    ui.painter().rect_filled(fill_rect, Rounding::ZERO, algo_color(algo));
+
+                    ui.painter().text(
+                        egui::pos2(rect.left() + 6.0, rect.center().y),
+                        egui::Align2::LEFT_CENTER,
+                        format!("{:.2}s", dur.as_secs_f32()),
+                        egui::FontId::proportional(11.5),
+                        egui::Color32::from_rgb(15, 23, 42),
                     );
                 });
             }
@@ -175,7 +198,7 @@ fn card_frame(
     let frame = egui::Frame::none()
         .fill(palette.card_bg)
         .stroke(Stroke::new(1.0, palette.card_border))
-        .rounding(Rounding::same(14.0))
+        .rounding(Rounding::ZERO)
         .inner_margin(egui::Margin::same(14.0));
 
     let inner_w = (width - 28.0).max(120.0);

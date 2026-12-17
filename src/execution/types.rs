@@ -80,6 +80,43 @@ impl SuiteKind
         }
     }
 
+    pub fn has_fixed_dimensions(self) -> bool
+    {
+        matches!(self, Self::CEC2019)
+    }
+
+    pub fn available_dimensions(self) -> &'static [usize]
+    {
+        match self
+        {
+            Self::CEC2014 | Self::CEC2017 => &[10, 20, 30, 50, 100],
+            Self::CEC2019                 => &[10],
+            Self::CEC2020                 => &[5, 10, 15, 20, 30, 50, 100],
+            Self::CEC2021                 => &[10, 20],
+        }
+    }
+
+    pub fn default_dimension(self) -> usize
+    {
+        10
+    }
+
+    /// Returns the fixed dimension for suites like CEC 2019 where each function has its own D.
+    pub fn fixed_dimension_for(self, func_num: usize) -> Option<usize>
+    {
+        match self
+        {
+            Self::CEC2019 => Some(match func_num
+            {
+                1 => 9,
+                2 => 16,
+                3 => 18,
+                _ => 10,
+            }),
+            _ => None,
+        }
+    }
+
     pub fn optimal_value(self, func_num: usize) -> f64
     {
         match self
@@ -115,6 +152,7 @@ pub struct RunConfig
     pub suite: SuiteKind,
     pub functions: Vec<usize>,
     pub algorithms: Vec<AlgorithmKind>,
+    pub dim: usize,
     pub pop_size: usize,
     pub max_iter: usize,
 }
@@ -127,6 +165,7 @@ pub enum RunMessage
         func_num: usize,
         func_name: String,
         optimum: f64,
+        dim: usize,
     },
     Progress
     {

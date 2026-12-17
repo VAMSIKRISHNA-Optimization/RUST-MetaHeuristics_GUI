@@ -52,9 +52,52 @@ pub fn show(ctx: &egui::Context, app: &mut MetaHeuristicsApp, palette: &ThemePal
                             app.selected_funcs.insert(f);
                         }
                     }
+
+                    let valid_dims = app.selected_suite.available_dimensions();
+                    if !valid_dims.contains(&app.selected_dim)
+                    {
+                        app.selected_dim = app.selected_suite.default_dimension();
+                    }
                 }
 
-                ui.add_space(14.0);
+                ui.add_space(12.0);
+
+                // Dimension selector (read-only notice for CEC 2019's fixed per-function dims)
+                ui.label(RichText::new("Dimension").strong().color(palette.text));
+                ui.add_space(4.0);
+
+                if app.selected_suite.has_fixed_dimensions()
+                {
+                    let fixed_frame = egui::Frame::none()
+                        .fill(palette.card_bg)
+                        .stroke(Stroke::new(1.0, palette.card_border))
+                        .rounding(Rounding::ZERO)
+                        .inner_margin(egui::Margin::symmetric(8.0, 5.0));
+
+                    fixed_frame.show(ui, |ui|
+                    {
+                        ui.set_width(ui.available_width());
+                        ui.label(
+                            RichText::new("Fixed (F1:9D, F2:16D, F3:18D, F4-10:10D)")
+                                .size(11.5)
+                                .color(palette.muted),
+                        );
+                    });
+                }
+                else
+                {
+                    let valid_dims = app.selected_suite.available_dimensions();
+                    egui::ComboBox::from_id_source("dimension_selector")
+                        .selected_text(format!("{}D", app.selected_dim))
+                        .width(ui.available_width())
+                        .show_ui(ui, |ui|
+                        {
+                            for &d in valid_dims
+                            {
+                                ui.selectable_value(&mut app.selected_dim, d, format!("{}D", d));
+                            }
+                        });
+                }
 
                 // Function selection toggles
                 let max_fn = app.selected_suite.max_functions();

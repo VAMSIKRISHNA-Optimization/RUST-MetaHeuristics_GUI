@@ -22,11 +22,13 @@ pub fn spawn_mock_run(config: RunConfig, cancel: Arc<AtomicBool>) -> Receiver<Ru
             }
 
             let optimum = config.suite.optimal_value(func_num);
+            let dim     = config.suite.fixed_dimension_for(func_num).unwrap_or(config.dim);
             let _ = tx.send(RunMessage::Started
             {
                 func_num,
                 func_name: config.suite.function_label(func_num),
                 optimum,
+                dim,
             });
 
             thread::scope(|s|

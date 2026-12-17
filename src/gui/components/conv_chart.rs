@@ -9,7 +9,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut MetaHeuristicsApp, palette: &ThemePalet
     let frame = egui::Frame::none()
         .fill(palette.card_bg)
         .stroke(Stroke::new(1.0, palette.card_border))
-        .rounding(Rounding::same(14.0))
+        .rounding(Rounding::ZERO)
         .inner_margin(egui::Margin::same(16.0));
 
     let inner_w = (ui.available_width() - 32.0).max(200.0);
@@ -115,13 +115,17 @@ pub fn show(ui: &mut egui::Ui, app: &mut MetaHeuristicsApp, palette: &ThemePalet
             ("Fitness f(x)", func_res.optimum, "Optimal Value (f*)")
         };
 
+        let label_col_w = 20.0;
+        let label_gap   = 6.0;
+        let plot_w      = (inner_w - label_col_w - label_gap).max(160.0);
+
         let mut plot = Plot::new("convergence_plot")
+            .width(plot_w)
             .height(plot_h)
             .allow_scroll(false)
             .allow_zoom(true)
             .allow_drag(true)
             .x_axis_label("Function Evaluations (FEs)")
-            .y_axis_label(y_label)
             .legend(Legend::default().position(Corner::RightTop));
 
         if reset_now
@@ -129,65 +133,87 @@ pub fn show(ui: &mut egui::Ui, app: &mut MetaHeuristicsApp, palette: &ThemePalet
             plot = plot.reset();
         }
 
-        plot.show(ui, |plot_ui|
+        ui.horizontal_top(|ui|
         {
-            // Bare mouse-wheel zoom centered on cursor
-            if plot_ui.response().hovered() && !ctrl_held && scroll_y.abs() > 0.0
-            {
-                let bounds = plot_ui.plot_bounds();
-                let min    = bounds.min();
-                let max    = bounds.max();
-                let center = plot_ui.pointer_coordinate().unwrap_or_else(|| bounds.center());
-                let scale  = (-scroll_y as f64 * 0.003).exp().clamp(0.65, 1.5);
+            ui.spacing_mut().item_spacing.x = label_gap;
 
-                let new_min_x = center.x - (center.x - min[0]) * scale;
-                let new_max_x = center.x + (max[0] - center.x) * scale;
-                let new_min_y = center.y - (center.y - min[1]) * scale;
-                let new_max_y = center.y + (max[1] - center.y) * scale;
+            // Dedicated vertical strip for the Y-axis title (prevents overlap with tick numbers)
+            let (label_rect, _) =
+                ui.allocate_exact_size(egui::vec2(label_col_w, plot_h), egui::Sense::hover());
 
-                if (new_max_x - new_min_x).is_finite() && (new_max_y - new_min_y).is_finite()
-                {
-                    plot_ui.set_plot_bounds(PlotBounds::from_min_max(
-                        [new_min_x, new_min_y],
-                        [new_max_x, new_max_y],
-                    ));
-                }
-            }
-
-            // Solid horizontal reference line indicating optimal value / minimum error floor
-            plot_ui.hline(
-                HLine::new(opt_y)
-                    .name(opt_name)
-                    .color(palette.opt_line)
-                    .width(2.0)
-                    .style(LineStyle::Solid),
+            let galley = ui.painter().layout_no_wrap(
+                y_label.to_string(),
+                egui::FontId::proportional(12.5),
+                palette.muted,
             );
+            let pos = egui::pos2(
+                label_rect.center().x - galley.size().y * 0.5,
+                label_rect.center().y + galley.size().x * 0.5,
+            );
+            let mut text_shape = egui::epaint::TextShape::new(pos, galley, palette.muted);
+            text_shape.angle = -std::f32::consts::FRAC_PI_2;
+            ui.painter().add(text_shape);
 
-            for (&algo, curve) in &func_res.curves
+            plot.show(ui, |plot_ui|
             {
-                let points: PlotPoints = curve
-                    .iter()
-                    .map(|&[evals, val]|
-                    {
-                        let y = if use_log
-                        {
-                            (val - func_res.optimum).max(1e-12).log10()
-                        }
-                        else
-                        {
-                            val
-                        };
-                        [evals, y]
-                    })
-                    .collect();
+                // Bare mouse-wheel zoom centered on cursor
+                if plot_ui.response().hovered() && !ctrl_held && scroll_y.abs() > 0.0
+                {
+                    let bounds = plot_ui.plot_bounds();
+                    let min    = bounds.min();
+                    let max    = bounds.max();
+                    let center = plot_ui.pointer_coordinate().unwrap_or_else(|| bounds.center());
+                    let scale  = (-scroll_y as f64 * 0.003).exp().clamp(0.65, 1.5);
 
-                plot_ui.line(
-                    Line::new(points)
-                        .name(algo.label())
-                        .color(algo_color(algo))
-                        .width(2.2),
+                    let new_min_x = center.x - (center.x - min[0]) * scale;
+                    let new_max_x = center.x + (max[0] - center.x) * scale;
+                    let new_min_y = center.y - (center.y - min[1]) * scale;
+                    let new_max_y = center.y + (max[1] - center.y) * scale;
+
+                    if (new_max_x - new_min_x).is_finite() && (new_max_y - new_min_y).is_finite()
+                    {
+                        plot_ui.set_plot_bounds(PlotBounds::from_min_max(
+                            [new_min_x, new_min_y],
+                            [new_max_x, new_max_y],
+                        ));
+                    }
+                }
+
+                // Solid horizontal reference line indicating optimal value / minimum error floor
+                plot_ui.hline(
+                    HLine::new(opt_y)
+                        .name(opt_name)
+                        .color(palette.opt_line)
+                        .width(2.0)
+                        .style(LineStyle::Solid),
                 );
-            }
+
+                for (&algo, curve) in &func_res.curves
+                {
+                    let points: PlotPoints = curve
+                        .iter()
+                        .map(|&[evals, val]|
+                        {
+                            let y = if use_log
+                            {
+                                (val - func_res.optimum).max(1e-12).log10()
+                            }
+                            else
+                            {
+                                val
+                            };
+                            [evals, y]
+                        })
+                        .collect();
+
+                    plot_ui.line(
+                        Line::new(points)
+                            .name(algo.label())
+                            .color(algo_color(algo))
+                            .width(2.2),
+                    );
+                }
+            });
         });
     });
 }
